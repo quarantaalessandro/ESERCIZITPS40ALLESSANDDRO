@@ -1,76 +1,130 @@
 <!DOCTYPE html>
-<html>
+<html lang="it">
 <head>
-  <title>Calcolatrice con Lista</title>
+    <meta charset="UTF-8">
+    <title>Calcolatrice</title>
 </head>
 <body>
 
-  <h3>Calcolatrice</h3>
-  
-  <input type="text" id="espressione" value="">
-  
-  <!-- Pulsanti per gli operatori -->
-  <button type="button" onclick="aggiungiOperatore('+')">+</button>
-  <button type="button" onclick="aggiungiOperatore('-')">-</button>
-  <button type="button" onclick="aggiungiOperatore('*')">*</button>
-  <button type="button" onclick="aggiungiOperatore('/')">/</button>
-  
-  <br><br>
-  <button type="button" onclick="calcola()">Calcola</button>
+    <h2>Calcolatrice</h2>
 
-  <div id="risultato">Risultato: </div>
+    <input type="text" id="t" placeholder="Es. 3+5*2">
+    <button onclick="r()">Calcola</button>
 
-  <script>
-    let lista = [];
+    <br><br>
 
-    function aggiungiOperatore(op) {
-      let input = document.getElementById('espressione');
-      let val = input.value;
+    <button onclick="aggiungi('sqrt(')">√</button>
+    <button onclick="aggiungi('^')">xʸ</button>
+    <button onclick="aggiungi('%')">%</button>
 
-      if (val !== '') {
-        lista.push(val);
-        lista.push(op);
-        input.value = '';
-      }
-    }
+    <div id="risultato"></div>
 
-    function calcola() {
-      let input = document.getElementById('espressione');
-      let val = input.value;
+    <script>
 
-      if (val !== '') {
-        lista.push(val);
-        input.value = '';
-      }
+        const t = document.getElementById("t");
+        const risultato = document.getElementById("risultato");
 
-      if (lista.length === 0) return;
-
-      let tot = Number(lista[0]);
-
-      for (let i = 1; i < lista.length; i = i + 2) {
-        let operatore = lista[i];
-        let num = Number(lista[i + 1]);
-
-        if (operatore == '+') {
-          tot = tot + num;
+        function aggiungi(v) {
+            t.value += v;
         }
-        if (operatore == '-') {
-          tot = tot - num;
-        }
-        if (operatore == '*') {
-          tot = tot * num;
-        }
-        if (operatore == '/') {
-          tot = tot / num;
-        }
-      }
 
-      document.getElementById('risultato').textContent = "Risultato: " + tot;
-      
-      // Resetta la lista per i calcoli successivi
-      lista = [];
-    }
-  </script>
+        function r() {
+            try {
+                let s = t.value.replace(/\s/g, "");
+                let i = 0;
+
+                function espressione() {
+                    let n = termine();
+
+                    while (s[i] == "+" || s[i] == "-") {
+                        let op = s[i++];
+                        let b = termine();
+
+                        if (op == "+") n += b;
+                        else n -= b;
+                    }
+
+                    return n;
+                }
+
+                function termine() {
+                    let n = potenza();
+
+                    while (s[i] == "*" || s[i] == "/") {
+                        let op = s[i++];
+                        let b = potenza();
+
+                        if (op == "*") n *= b;
+                        else n /= b;
+                    }
+
+                    return n;
+                }
+
+                function potenza() {
+                    let n = numero();
+
+                    if (s[i] == "^") {
+                        i++;
+                        n = Math.pow(n, potenza());
+                    }
+
+                    if (s[i] == "%") {
+                        i++;
+                        n /= 100;
+                    }
+
+                    return n;
+                }
+
+                function numero() {
+
+                    if (s[i] == "-") {
+                        i++;
+                        return -numero();
+                    }
+
+                    if (s.substring(i, i + 4) == "sqrt") {
+                        i += 4;
+
+                        if (s[i] != "(") throw "Errore";
+                        i++;
+
+                        let n = espressione();
+
+                        if (s[i] != ")") throw "Errore";
+                        i++;
+
+                        if (n < 0) throw "Errore";
+
+                        return Math.sqrt(n);
+                    }
+
+                    let inizio = i;
+
+                    while (i < s.length &&
+                        ((s[i] >= "0" && s[i] <= "9") || s[i] == ".")) {
+                        i++;
+                    }
+
+                    if (inizio == i) throw "Errore";
+
+                    return Number(s.substring(inizio, i));
+                }
+
+                let totale = espressione();
+
+                if (i != s.length || !Number.isFinite(totale))
+                    throw "Errore";
+
+                risultato.innerHTML = totale;
+
+            } catch (e) {
+                risultato.innerHTML = "Errore";
+            }
+        }
+
+    </script>
 
 </body>
 </html>
