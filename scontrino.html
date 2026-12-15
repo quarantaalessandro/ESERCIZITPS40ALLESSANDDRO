@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Commerce - Scontrino</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="https://printjs-4de6.kxcdn.com/print.min.css">
+  <script src="https://printjs-4de6.kxcdn.com/print.min.js"></script>
+</head>
+<body>
+
+  <header>
+    <h1>TechShop JS</h1>
+    <nav>
+      <a href="inserimento.html">1. Inserisci Oggetto</a>
+      <a href="vetrina.html">2. Vetrina Negozio</a>
+      <a href="scontrino.html" class="active">3. Scontrino</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div id="areaScontrino" class="scontrino-box">
+      <h2 style="text-align: center; margin-bottom: 10px;">TECHSHOP JS S.R.L.</h2>
+      <p style="text-align: center; font-size: 0.9rem; margin-bottom: 20px;">Via dell'Informatica 42 - Milano<br>P.IVA 12345678901</p>
+      
+      <div id="dettagliScontrino">
+        <p style="text-align: center;">Nessun acquisto effettuato.</p>
+      </div>
+    </div>
+
+    <div style="max-width: 450px; margin: 0 auto;">
+      <button id="btnStampa" style="display: none;">Stampa Scontrino (PDF / Stampante)</button>
+    </div>
+  </div>
+
+  <script>
+    // Funzione di supporto per creare righe dello scontrino in modo sicuro
+    function creaRigaScontrino(testoSinistra, testoDestra, isGrassetto, stileExtra) {
+      let riga = document.createElement("div");
+      riga.className = "scontrino-riga";
+      if (stileExtra) riga.style.cssText = stileExtra;
+
+      let spanSx = document.createElement(isGrassetto ? "strong" : "span");
+      spanSx.textContent = testoSinistra;
+
+      let spanDx = document.createElement(isGrassetto ? "strong" : "span");
+      spanDx.textContent = testoDestra;
+
+      riga.appendChild(spanSx);
+      riga.appendChild(spanDx);
+      return riga;
+    }
+
+    window.onload = function() {
+      let datiAcquisto = localStorage.getItem("ultimo_acquisto");
+      let boxDettagli = document.getElementById("dettagliScontrino");
+      let btnStampa = document.getElementById("btnStampa");
+
+      btnStampa.addEventListener("click", stampaRicevuta);
+
+      if (datiAcquisto !== null && datiAcquisto !== "") {
+        let parti = datiAcquisto.split("|");
+        if (parti.length < 3) return;
+
+        let nomeProdotto = parti[0];
+        let prezzoTotale = parseFloat(parti[1]);
+        let dataAcquisto = parti[2];
+
+        if (isNaN(prezzoTotale)) return;
+
+        let imponibile = (prezzoTotale / 1.22).toFixed(2);
+        let iva = (prezzoTotale - imponibile).toFixed(2);
+
+        // Svuota il messaggio predefinito in modo sicuro
+        boxDettagli.replaceChildren();
+
+        let pData = document.createElement("p");
+        pData.style.cssText = "font-size: 0.85rem; margin-bottom: 15px;";
+        pData.textContent = "Data: " + dataAcquisto;
+        boxDettagli.appendChild(pData);
+
+        boxDettagli.appendChild(creaRigaScontrino("Articolo", "Importo", true));
+        boxDettagli.appendChild(creaRigaScontrino("1x " + nomeProdotto, "€ " + prezzoTotale.toFixed(2), false));
+        boxDettagli.appendChild(creaRigaScontrino("Imponibile:", "€ " + imponibile, false, "font-size: 0.9rem; margin-top: 15px;"));
+        boxDettagli.appendChild(creaRigaScontrino("IVA (22%):", "€ " + iva, false, "font-size: 0.9rem;"));
+
+        let divTotale = document.createElement("div");
+        divTotale.className = "scontrino-totale";
+        divTotale.textContent = "TOTALE: € " + prezzoTotale.toFixed(2);
+        boxDettagli.appendChild(divTotale);
+
+        let pGrazie = document.createElement("p");
+        pGrazie.style.cssText = "text-align: center; margin-top: 20px; font-size: 0.85rem;";
+        pGrazie.textContent = "*** GRAZIE PER L'ACQUISTO ***";
+        boxDettagli.appendChild(pGrazie);
+
+        btnStampa.style.display = "block";
+      }
+    };
+
+    function stampaRicevuta() {
+      printJS({
+        printable: 'areaScontrino',
+        type: 'html',
+        targetStyles: ['*'],
+        documentTitle: 'Scontrino_TechShop'
+      });
+    }
+  </script>
+
+</body>
+</html>
