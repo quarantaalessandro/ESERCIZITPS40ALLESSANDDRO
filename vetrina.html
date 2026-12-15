@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Commerce - Vetrina</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>TechShop JS</h1>
+    <nav>
+      <a href="inserimento.html">1. Inserisci Oggetto</a>
+      <a href="vetrina.html" class="active">2. Vetrina Negozio</a>
+      <a href="scontrino.html">3. Scontrino</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <h2>Oggetti in Vendita</h2>
+    <div id="contenitoreProdotti" class="grid-prodotti"></div>
+  </div>
+
+  <script>
+    function isUrlSicuro(url) {
+      return typeof url === "string" && (url.startsWith("http://") || url.startsWith("https://"));
+    }
+
+    window.onload = function() {
+      let contenitore = document.getElementById("contenitoreProdotti");
+      let datiSalvati = localStorage.getItem("catalogo_prodotti");
+
+      if (datiSalvati === null || datiSalvati === "") {
+        let msg = document.createElement("p");
+        msg.textContent = "Nessun oggetto in vendita al momento. Vai alla pagina Inserisci Oggetto per aggiungerne uno!";
+        contenitore.appendChild(msg);
+        return;
+      }
+
+      let listaProdotti = datiSalvati.split(";;");
+
+      for (let i = 0; i < listaProdotti.length; i++) {
+        let dettagli = listaProdotti[i].split("|");
+        if (dettagli.length < 4) continue;
+
+        let nome = dettagli[0];
+        let prezzo = dettagli[1];
+        let descrizione = dettagli[2];
+        let immagine = isUrlSicuro(dettagli[3]) ? dettagli[3] : "https://via.placeholder.com/300x180?text=Prodotto";
+
+        // Creazione sicura degli elementi DOM senza innerHTML
+        let card = document.createElement("div");
+        card.className = "prodotto-card";
+
+        let divSuperiore = document.createElement("div");
+
+        let img = document.createElement("img");
+        img.src = immagine;
+        img.alt = nome;
+
+        let titolo = document.createElement("h3");
+        titolo.textContent = nome; // Neutralizza qualsiasi tag HTML o script
+
+        let desc = document.createElement("p");
+        desc.textContent = descrizione;
+
+        divSuperiore.appendChild(img);
+        divSuperiore.appendChild(titolo);
+        divSuperiore.appendChild(desc);
+
+        let divInferiore = document.createElement("div");
+
+        let divPrezzo = document.createElement("div");
+        divPrezzo.className = "prezzo";
+        divPrezzo.textContent = "€ " + prezzo;
+
+        let btnAcquista = document.createElement("button");
+        btnAcquista.textContent = "Acquista Ora";
+        // Event listener sicuro al posto di onclick inline
+        btnAcquista.addEventListener("click", function() {
+          acquistaProdotto(nome, prezzo);
+        });
+
+        divInferiore.appendChild(divPrezzo);
+        divInferiore.appendChild(btnAcquista);
+
+        card.appendChild(divSuperiore);
+        card.appendChild(divInferiore);
+        contenitore.appendChild(card);
+      }
+    };
+
+    function acquistaProdotto(nome, prezzo) {
+      let dataOra = new Date().toLocaleString("it-IT");
+      let datiAcquisto = nome + "|" + prezzo + "|" + dataOra;
+      localStorage.setItem("ultimo_acquisto", datiAcquisto);
+      window.location.href = "scontrino.html";
+    }
+  </script>
+
+</body>
+</html>
