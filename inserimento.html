@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Commerce - Inserimento Prodotti</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>TechShop JS</h1>
+    <nav>
+      <a href="inserimento.html" class="active">1. Inserisci Oggetto</a>
+      <a href="vetrina.html">2. Vetrina Negozio</a>
+      <a href="scontrino.html">3. Scontrino</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="card-form">
+      <h2>Aggiungi un nuovo prodotto</h2>
+      <p style="margin-bottom: 15px; color: #666;">Compila i campi per pubblicare un articolo nel negozio.</p>
+      
+      <form id="formProdotto">
+        <div class="form-group">
+          <label for="nome">Nome Prodotto:</label>
+          <input type="text" id="nome" required placeholder="Es. Cuffie Bluetooth">
+        </div>
+
+        <div class="form-group">
+          <label for="prezzo">Prezzo (€):</label>
+          <input type="number" id="prezzo" step="0.01" min="0.10" required placeholder="Es. 49.90">
+        </div>
+
+        <div class="form-group">
+          <label for="descrizione">Descrizione breve:</label>
+          <textarea id="descrizione" rows="3" required placeholder="Caratteristiche principali..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="immagine">URL Immagine (opzionale):</label>
+          <input type="url" id="immagine" placeholder="https://via.placeholder.com/300">
+        </div>
+
+        <button type="submit">Salva e Pubblica Oggetto</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Funzione di controllo protocollo URL per bloccare URI malevoli (es. javascript:)
+    function isUrlSicuro(url) {
+      return url.startsWith("http://") || url.startsWith("https://");
+    }
+
+    document.getElementById('formProdotto').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      // Rimozione dei soli caratteri separatori "|" e ";;"
+      let nome = document.getElementById('nome').value.replace(/\|/g, "").replace(/;;/g, "").trim();
+      let prezzoNum = parseFloat(document.getElementById('prezzo').value);
+      
+      if (isNaN(prezzoNum) || prezzoNum <= 0) {
+        alert("Inserisci un prezzo valido.");
+        return;
+      }
+      
+      let prezzo = prezzoNum.toFixed(2);
+      let descrizione = document.getElementById('descrizione').value.replace(/\|/g, "").replace(/;;/g, "").trim();
+      let immagine = document.getElementById('immagine').value.replace(/\|/g, "").replace(/;;/g, "").trim();
+
+      // Se l'URL è vuoto o non usa http/https, applica il placeholder sicuro
+      if (!isUrlSicuro(immagine)) {
+        immagine = "https://via.placeholder.com/300x180?text=Prodotto";
+      }
+
+      let nuovoProdotto = nome + "|" + prezzo + "|" + descrizione + "|" + immagine;
+      let catalogoAttuale = localStorage.getItem("catalogo_prodotti");
+
+      if (catalogoAttuale === null || catalogoAttuale === "") {
+        localStorage.setItem("catalogo_prodotti", nuovoProdotto);
+      } else {
+        localStorage.setItem("catalogo_prodotti", catalogoAttuale + ";;" + nuovoProdotto);
+      }
+
+      alert("Prodotto inserito con successo!");
+      this.reset();
+    });
+  </script>
+
+</body>
+</html>
